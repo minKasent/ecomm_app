@@ -11,6 +11,7 @@ import '../../bloc/cart/cart_state.dart';
 import '../../bloc/order/order_bloc.dart';
 import '../../bloc/order/order_event.dart';
 import '../../bloc/order/order_state.dart';
+import '../../widgets/loading_dialog.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -259,13 +260,19 @@ class _CartPageState extends State<CartPage> {
     return Column(
       children: [
         Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: state.items.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              return _buildCartItem(state.items[index]);
+          child: RefreshIndicator(
+            onRefresh: () async {
+              _loadCart();
+              await Future.delayed(const Duration(milliseconds: 500));
             },
+            child: ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: state.items.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                return _buildCartItem(state.items[index]);
+              },
+            ),
           ),
         ),
         _buildCheckoutSection(state),
@@ -520,106 +527,106 @@ class _CartPageState extends State<CartPage> {
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('HỦY'),
             ),
-            BlocConsumer<OrderBloc, OrderState>(
-              listener: (context, orderState) {
-                if (orderState is OrderCreated) {
-                  // Đóng dialog
-                  Navigator.pop(dialogContext);
-
-                  // Clear cart
-                  final authState = context.read<AuthBloc>().state;
-                  if (authState is AuthAuthenticated) {
-                    context.read<CartBloc>().add(ClearCart(authState.user.id));
-                  }
-
-                  // Show success message
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Đặt hàng thành công!'),
-                      backgroundColor: AppColors.success,
-                    ),
-                  );
-
-                  // Navigate to orders page
-                  Navigator.pushNamed(context, '/orders');
-                } else if (orderState is OrderError) {
-                  Navigator.pop(dialogContext);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(orderState.message),
-                      backgroundColor: AppColors.error,
-                    ),
-                  );
-                }
-              },
-              builder: (context, orderState) {
-                if (orderState is OrderLoading) {
-                  return const Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  );
-                }
-
-                return ElevatedButton(
-                  onPressed: () {
-                    if (addressController.text.trim().isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Vui lòng nhập địa chỉ giao hàng'),
-                          backgroundColor: AppColors.error,
-                        ),
-                      );
-                      return;
-                    }
-
-                    if (phoneController.text.trim().isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Vui lòng nhập số điện thoại'),
-                          backgroundColor: AppColors.error,
-                        ),
-                      );
-                      return;
-                    }
-
-                    final authState = context.read<AuthBloc>().state;
-                    if (authState is! AuthAuthenticated) return;
-
-                    // Convert cart items to order items
-                    final orderItems = state.items.map((cartItem) {
-                      return OrderItemEntity(
-                        productId: cartItem.product.id,
-                        productName: cartItem.product.name,
-                        productImage: cartItem.product.imageUrl,
-                        price: cartItem.product.finalPrice,
-                        quantity: cartItem.quantity,
-                      );
-                    }).toList();
-
-                    // Create order
-                    context.read<OrderBloc>().add(
-                      CreateOrder(
-                        userId: authState.user.id,
-                        items: orderItems,
-                        deliveryAddress: addressController.text.trim(),
-                        phoneNumber: phoneController.text.trim(),
-                        notes: notesController.text.trim().isEmpty
-                            ? null
-                            : notesController.text.trim(),
-                      ),
-                    );
-                  },
-                  child: const Text('ĐẶT HÀNG'),
-                );
-              },
+            ElevatedButton(
+              onPressed: () => _placeOrder(
+                dialogContext,
+                state,
+                addressController.text,
+                phoneController.text,
+                notesController.text,
+              ),
+              child: const Text('ĐẶT HÀNG'),
             ),
           ],
         );
       },
     );
+  }
+
+  Future<void> _placeOrder(
+    BuildContext dialogContext,
+    CartLoaded state,
+    String address,
+    String phone,
+    String notes,
+  ) async {
+    if (address.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vui lòng nhập địa chỉ giao hàng'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    if (phone.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vui lòng nhập số điện thoại'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! AuthAuthenticated) return;
+
+    // Đóng dialog trước
+    Navigator.pop(dialogContext);
+
+    // Hiển thị loading
+    LoadingDialog.show(context, message: 'Đang xử lý đơn hàng...');
+
+    // Convert cart items to order items
+    final orderItems = state.items.map((cartItem) {
+      return OrderItemEntity(
+        productId: cartItem.product.id,
+        productName: cartItem.product.name,
+        productImage: cartItem.product.imageUrl,
+        price: cartItem.product.finalPrice,
+        quantity: cartItem.quantity,
+      );
+    }).toList();
+
+    // Lắng nghe kết quả từ OrderBloc
+    final orderBloc = context.read<OrderBloc>();
+
+    // Lắng nghe stream
+    final subscription = orderBloc.stream.listen((orderState) {
+      if (orderState is OrderCreated) {
+        // Hiển thị success animation
+        LoadingDialog.showSuccess(
+          context,
+          message: 'Đặt hàng thành công!',
+          onComplete: () {
+            // Clear cart
+            context.read<CartBloc>().add(ClearCart(authState.user.id));
+            // Navigate to orders page
+            Navigator.pushNamed(context, '/orders');
+          },
+        );
+      } else if (orderState is OrderError) {
+        // Hiển thị error
+        LoadingDialog.showError(context, message: orderState.message);
+      }
+    });
+
+    // Create order
+    orderBloc.add(
+      CreateOrder(
+        userId: authState.user.id,
+        items: orderItems,
+        deliveryAddress: address.trim(),
+        phoneNumber: phone.trim(),
+        notes: notes.trim().isEmpty ? null : notes.trim(),
+      ),
+    );
+
+    // Timeout sau 30 giây và cancel subscription
+    Future.delayed(const Duration(seconds: 30), () {
+      subscription.cancel();
+    });
   }
 }

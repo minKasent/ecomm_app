@@ -92,47 +92,54 @@ class RemoteAuthDataSource {
 
   Future<UserModel?> getCurrentUser() async {
     final token = sharedPreferences.getString(AppConstants.userTokenKey);
-    if (token != null && token.isNotEmpty) {
-      try {
-        // Try to fetch user profile from backend
-        final response = await dioClient.get('/user/profile');
-        final data = response.data;
-
-        final firstName = data['firstName'] as String? ?? '';
-        final lastName = data['lastName'] as String? ?? '';
-        final phone = data['phone'] as String?;
-        final address = data['address'] as String?;
-        final role = data['role'] as String? ?? 'USER';
-        final name = '$firstName $lastName'.trim();
-
-        return UserModel(
-          id: data['id']?.toString() ?? '1',
-          email: data['email'] as String? ?? '',
-          name: name.isNotEmpty ? name : 'User',
-          phone: phone,
-          address: address,
-          token: token,
-          role: role,
-          createdAt: DateTime.now(),
-        );
-      } catch (e) {
-        // If fetching profile fails, return a basic user model
-        final userId =
-            sharedPreferences.getString(AppConstants.userIdKey) ?? '1';
-        return UserModel(
-          id: userId,
-          email: 'user@example.com',
-          name: 'User',
-          token: token,
-          createdAt: DateTime.now(),
-        );
-      }
+    if (token == null || token.isEmpty) {
+      return null;
     }
-    return null;
+
+    try {
+      final response = await dioClient.get('/user/profile');
+      final data = response.data;
+
+      final firstName = data['firstName'] as String? ?? '';
+      final lastName = data['lastName'] as String? ?? '';
+      final phone = data['phone'] as String?;
+      final address = data['address'] as String?;
+      final role = data['role'] as String? ?? 'USER';
+      final name = '$firstName $lastName'.trim();
+
+      return UserModel(
+        id: data['id']?.toString() ?? '1',
+        email: data['email'] as String? ?? '',
+        name: name.isNotEmpty ? name : 'User',
+        phone: phone,
+        address: address,
+        token: token,
+        role: role,
+        createdAt: DateTime.now(),
+      );
+    } on DioException catch (e) {
+      final statusCode = e.response?.statusCode;
+      if (statusCode == 401 || statusCode == 403) {
+        await logout();
+        throw ServerException('Unauthorized. Please login again.');
+      }
+      throw ServerException(e.message ?? 'Failed to fetch profile');
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
   }
 
   Future<void> resetPassword(String email) async {
-    // Not implemented in backend yet
+    try {
+      await dioClient.post(
+        '/auth/reset-password',
+        data: {'email': email},
+      );
+    } on DioException catch (e) {
+      throw ServerException(e.message ?? 'Failed to request password reset');
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
   }
 
   Future<UserModel> updateProfile({String? name, String? photoUrl}) async {

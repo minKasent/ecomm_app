@@ -119,34 +119,41 @@ class _HomePageState extends State<HomePage> {
               _categories = state.categories;
             }
 
-            return CustomScrollView(
-              slivers: [
-                // App Bar
-                _buildAppBar(),
+            return RefreshIndicator(
+              onRefresh: () async {
+                _loadData();
+                // Wait for state to update
+                await Future.delayed(const Duration(milliseconds: 500));
+              },
+              child: CustomScrollView(
+                slivers: [
+                  // App Bar
+                  _buildAppBar(),
 
-                // Categories
-                if (_categories.isNotEmpty) _buildCategories(),
+                  // Categories
+                  if (_categories.isNotEmpty) _buildCategories(),
 
-                // Featured Banner
-                _buildFeaturedBanner(),
+                  // Featured Banner
+                  _buildFeaturedBanner(),
 
-                // Section Title
-                _buildSectionTitle(),
+                  // Section Title
+                  _buildSectionTitle(),
 
-                // Content based on state
-                if (state is ProductLoading)
-                  _buildLoading()
-                else if (state is ProductError)
-                  _buildError(state.message)
-                else if (state is ProductEmpty)
-                  _buildEmpty()
-                else if (_products.isNotEmpty)
-                  _buildProductsGrid()
-                else
-                  _buildEmpty(),
+                  // Content based on state
+                  if (state is ProductLoading)
+                    _buildLoading()
+                  else if (state is ProductError)
+                    _buildError(state.message)
+                  else if (state is ProductEmpty)
+                    _buildEmpty()
+                  else if (_products.isNotEmpty)
+                    _buildProductsGrid()
+                  else
+                    _buildEmpty(),
 
-                const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              ],
+                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                ],
+              ),
             );
           },
         ),

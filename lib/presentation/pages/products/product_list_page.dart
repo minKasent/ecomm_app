@@ -153,18 +153,26 @@ class _ProductListViewState extends State<_ProductListView> {
                 ),
               );
             }
-            return GridView.builder(
-              padding: const EdgeInsets.all(16),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.7,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-              ),
-              itemCount: state.products.length,
-              itemBuilder: (context, index) {
-                return ProductCard(product: state.products[index]);
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<ProductBloc>().add(
+                  LoadProducts(categoryId: widget.initialCategoryId),
+                );
+                await Future.delayed(const Duration(milliseconds: 500));
               },
+              child: GridView.builder(
+                padding: const EdgeInsets.all(16),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  childAspectRatio: 0.7,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                ),
+                itemCount: state.products.length,
+                itemBuilder: (context, index) {
+                  return ProductCard(product: state.products[index]);
+                },
+              ),
             );
           }
           return const SizedBox();

@@ -4,6 +4,7 @@ import com.example.ecommerce_app_backend.config.JwtService;
 import com.example.ecommerce_app_backend.dto.AuthenticationRequest;
 import com.example.ecommerce_app_backend.dto.AuthenticationResponse;
 import com.example.ecommerce_app_backend.dto.RegisterRequest;
+import com.example.ecommerce_app_backend.dto.ResetPasswordRequest;
 import com.example.ecommerce_app_backend.entity.Role;
 import com.example.ecommerce_app_backend.entity.User;
 import com.example.ecommerce_app_backend.repository.UserRepository;
@@ -68,5 +69,11 @@ public class AuthenticationService {
     public User getCurrentUser(String email) {
         return repository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+    public void requestPasswordReset(ResetPasswordRequest request) {
+        repository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        // TODO: Integrate email service to send reset link
     }
 }

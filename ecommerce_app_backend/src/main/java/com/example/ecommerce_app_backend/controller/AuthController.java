@@ -3,6 +3,7 @@ package com.example.ecommerce_app_backend.controller;
 import com.example.ecommerce_app_backend.dto.AuthenticationRequest;
 import com.example.ecommerce_app_backend.dto.AuthenticationResponse;
 import com.example.ecommerce_app_backend.dto.RegisterRequest;
+import com.example.ecommerce_app_backend.dto.ResetPasswordRequest;
 import com.example.ecommerce_app_backend.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -30,5 +31,15 @@ public class AuthController {
             @RequestBody AuthenticationRequest request
     ) {
         return ResponseEntity.ok(service.authenticate(request));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(
+            @RequestBody ResetPasswordRequest request
+    ) {
+        service.requestPasswordReset(request);
+        return ResponseEntity.ok().body(
+                java.util.Map.of("message", "Reset instructions have been sent (placeholder)")
+        );
     }
 }

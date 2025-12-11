@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../domain/entities/order_entity.dart';
+import 'order_detail_page.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/auth/auth_state.dart';
 import '../../bloc/order/order_bloc.dart';
@@ -199,8 +200,12 @@ class _OrdersPageState extends State<OrdersPage> {
     return Card(
       child: InkWell(
         onTap: () {
-          // TODO: Navigate to order detail
-          _showOrderDetail(order);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => OrderDetailPage(order: order),
+            ),
+          );
         },
         borderRadius: BorderRadius.circular(12),
         child: Padding(

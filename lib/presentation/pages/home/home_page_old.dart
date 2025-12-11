@@ -20,7 +20,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
   String? _selectedCategory;
-  
+
   @override
   void initState() {
     super.initState();
@@ -48,7 +48,8 @@ class _HomePageState extends State<HomePage> {
       discountPrice: 3.99,
       categoryId: '1',
       storeId: '1',
-      imageUrl: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400',
+      imageUrl:
+          'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400',
       unit: 'kg',
       stock: 50,
       rating: 4.8,
@@ -62,7 +63,8 @@ class _HomePageState extends State<HomePage> {
       price: 2.49,
       categoryId: '2',
       storeId: '1',
-      imageUrl: 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400',
+      imageUrl:
+          'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400',
       unit: 'bunch',
       stock: 30,
       rating: 4.5,
@@ -77,7 +79,8 @@ class _HomePageState extends State<HomePage> {
       discountPrice: 2.99,
       categoryId: '3',
       storeId: '1',
-      imageUrl: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400',
+      imageUrl:
+          'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400',
       unit: 'liter',
       stock: 100,
       rating: 4.9,
@@ -91,7 +94,8 @@ class _HomePageState extends State<HomePage> {
       price: 5.99,
       categoryId: '4',
       storeId: '1',
-      imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400',
+      imageUrl:
+          'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400',
       unit: 'loaf',
       stock: 20,
       rating: 4.7,
@@ -105,7 +109,8 @@ class _HomePageState extends State<HomePage> {
       price: 2.99,
       categoryId: '1',
       storeId: '1',
-      imageUrl: 'https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=400',
+      imageUrl:
+          'https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=400',
       unit: 'kg',
       stock: 80,
       rating: 4.6,
@@ -120,7 +125,8 @@ class _HomePageState extends State<HomePage> {
       discountPrice: 3.49,
       categoryId: '3',
       storeId: '1',
-      imageUrl: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400',
+      imageUrl:
+          'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400',
       unit: '500g',
       stock: 45,
       rating: 4.8,
@@ -179,10 +185,7 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
               actions: [
-                IconButton(
-                  icon: const Icon(Icons.search),
-                  onPressed: () {},
-                ),
+                IconButton(icon: const Icon(Icons.search), onPressed: () {}),
                 IconButton(
                   icon: const Icon(Icons.notifications_outlined),
                   onPressed: () {},
@@ -199,7 +202,8 @@ class _HomePageState extends State<HomePage> {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: categories.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 8),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final category = categories[index];
                     return CategoryChip(
@@ -207,8 +211,9 @@ class _HomePageState extends State<HomePage> {
                       isSelected: _selectedCategory == category.id,
                       onTap: () {
                         setState(() {
-                          _selectedCategory = 
-                              _selectedCategory == category.id ? null : category.id;
+                          _selectedCategory = _selectedCategory == category.id
+                              ? null
+                              : category.id;
                         });
                       },
                     );
@@ -234,16 +239,16 @@ class _HomePageState extends State<HomePage> {
                         children: [
                           Text(
                             'Fresh Deals',
-                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              color: AppColors.white,
-                            ),
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(color: AppColors.white),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             'Up to 30% off on selected items',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppColors.white.withValues(alpha: 0.8),
-                            ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: AppColors.white.withValues(alpha: 0.8),
+                                ),
                           ),
                         ],
                       ),
@@ -263,7 +268,9 @@ class _HomePageState extends State<HomePage> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
                 child: Text(
-                  _selectedCategory == null ? 'All Products' : 'Filtered Products',
+                  _selectedCategory == null
+                      ? 'All Products'
+                      : 'Filtered Products',
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ),
@@ -279,12 +286,9 @@ class _HomePageState extends State<HomePage> {
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    return ProductCard(product: filteredProducts[index]);
-                  },
-                  childCount: filteredProducts.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  return ProductCard(product: filteredProducts[index]);
+                }, childCount: filteredProducts.length),
               ),
             ),
 

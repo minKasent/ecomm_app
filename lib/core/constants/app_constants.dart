@@ -5,7 +5,7 @@ class AppConstants {
 
   // API (will be used if using custom backend)
   // Use 10.0.2.2 for Android Emulator, real IP for physical device
-  static const String baseUrl = 'http://192.168.161.116:8080/api/v1';
+  static const String baseUrl = 'http://192.168.137.201:8080/api/v1';
   static const int connectTimeout = 30000;
   static const int receiveTimeout = 30000;
 
